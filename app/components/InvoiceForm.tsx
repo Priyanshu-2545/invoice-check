@@ -74,7 +74,7 @@ export function InvoiceForm({ invoice, original, onChange }: Props) {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-sm">
+        <table className="w-full min-w-[28rem] text-sm">
           <caption className="pb-1 text-left font-semibold">{t("form.lineItems")}</caption>
           <thead>
             <tr className="text-left text-slate-600">

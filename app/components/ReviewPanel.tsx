@@ -86,8 +86,9 @@ export function ReviewPanel({ initial, fileHash }: Props) {
     setSaving(false);
   }
 
+  // min-w-0: lets this column shrink, so wide content scrolls inside it.
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <section className="card space-y-3" aria-live="polite">
         {result && <StatusBadge status={result.status} large />}
         {stale && <p className="text-sm text-slate-600">{t("check.running")}</p>}
@@ -120,7 +121,8 @@ export function ReviewPanel({ initial, fileHash }: Props) {
         <DuplicateCompare key={earlier.id} invoice={invoice} earlier={earlier} />
       ))}
 
-      <fieldset disabled={saving || approved} className="card">
+      {/* A fieldset will not shrink below its content unless told to. */}
+      <fieldset disabled={saving || approved} className="card min-w-0">
         <InvoiceForm invoice={invoice} original={initial} onChange={edit} />
       </fieldset>
 
