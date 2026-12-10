@@ -6,6 +6,9 @@ import { MAX_FILE_BYTES } from "@/lib/limits";
 import { isRateLimited } from "@/lib/rate-limit";
 import { detectMimeType, sha256 } from "@/lib/upload";
 
+// Reading a scan can be slow, so allow this route up to 60 seconds on Vercel.
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
   if (isRateLimited(ip)) return fail("error.rateLimit", 429);
