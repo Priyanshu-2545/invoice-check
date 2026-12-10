@@ -2,8 +2,9 @@
 // The file is held in memory only; we never save or log it.
 import { fail } from "@/lib/api";
 import { extractInvoice, ExtractionError } from "@/lib/gemini";
+import { MAX_FILE_BYTES } from "@/lib/limits";
 import { isRateLimited } from "@/lib/rate-limit";
-import { detectMimeType, MAX_FILE_BYTES, sha256 } from "@/lib/upload";
+import { detectMimeType, sha256 } from "@/lib/upload";
 
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
