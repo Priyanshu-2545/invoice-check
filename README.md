@@ -28,7 +28,7 @@ Next.js (App Router, TypeScript, Tailwind), Gemini for extraction, Zod for valid
 3. Run [sql/schema.sql](sql/schema.sql) in the Supabase SQL Editor.
 4. `npm run dev` and open http://localhost:3000. Fake invoices are in `test-invoices/`.
 
-**Live link:** _TODO_
+**Live link:** https://invoice-check-nu.vercel.app (fake data only. There is no login, so approvals are shared by everyone who opens it, and it runs on my free Gemini quota.)
 
 **Privacy note.** Each uploaded file is sent in full to Google's Gemini API, so names, addresses, amounts and anything else printed on it leave the council. Free-tier terms can allow Google to use submitted content to improve its products. Use fake data only. Before real use I would ask the council for a data protection assessment, a paid or contracted AI service with no training on its data, an agreed processing region and a retention period. The tool does not store the file, but it does store the extracted fields of approved invoices.
 
