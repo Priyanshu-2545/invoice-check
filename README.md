@@ -1,16 +1,16 @@
-# Invoice That Almost Got Paid: Priyanshu Garg
+# The Invoice That Almost Got Paid: Priyanshu Garg
 
 ## The problem, in my words
 A council accounts team retypes hundreds of supplier invoices a week. Retyping causes mistakes, and one invoice was paid twice. The tool should do the typing, but a clerk must never have to take the AI's word for it. So the AI only reads the invoice, and plain, testable code decides whether it is **Safe to approve**, **Needs a human look** or a **Possible duplicate**, and says why.
 
 ## Questions I asked (and the answers), and questions I'd still ask
-**Asked:** _TODO: list any questions you actually sent and the replies, or write "None: I worked from the brief and recorded assumptions instead."_
+**Asked:** On 10 Dec I sent five questions through the challenge page: (1) which fields must exist before approval, (2) block or warn on possible duplicates, (3) whether invoices may go to an external AI service and under what rules, (4) which currencies, languages, tax formats and scan qualities occur, (5) how approvals reach the payment system and who may approve. No reply had arrived when I submitted, so I recorded assumptions instead (see QUESTIONS_AND_ASSUMPTIONS.md).
 
 **Still to ask** (full list in [QUESTIONS_AND_ASSUMPTIONS.md](QUESTIONS_AND_ASSUMPTIONS.md)):
-- Should a possible duplicate block approval, or only warn?
-- May invoice data be sent to an external AI service, and on what terms?
-- Which currencies and tax formats appear, and should foreign currency need review?
-- How does an approval reach the payment system, and who may approve?
+- Does the council need an audit trail of who edited and approved, and how long must it be kept?
+- Should bank details be checked against an approved supplier list?
+- How many invoices a day, and how long may one take? (Extraction takes about 12 to 16 seconds.)
+- Are credit notes, purchase order matching and multi-page invoices in scope?
 
 ## Assumptions I made
 - Warn, don't block: a clerk can approve a flagged invoice after ticking that they reviewed it.
@@ -45,10 +45,10 @@ Next.js (App Router, TypeScript, Tailwind), Gemini for extraction, Zod for valid
 ## How I checked it works
 - 46 unit tests for the rules and the model schema (`npm test`).
 - `npm run lint` and `npm run build` pass. Bad uploads, missing configuration and the rate limit were checked with `curl`.
-- Real runs on the test invoices: see [VERIFICATION_LOG.md](VERIFICATION_LOG.md). _TODO: summarise the results._
+- Real runs on the test invoices: see [VERIFICATION_LOG.md](VERIFICATION_LOG.md). Summary: I ran 7 fake invoices. A clean invoice was Safe and saved. A wrong total was flagged. An exact duplicate and a duplicate with a differently written vendor name were both flagged as Possible duplicate. A missing invoice number was flagged. A EUR invoice was flagged. A mildly blurry scan was read correctly. One test PDF contained a hidden instruction telling the AI to call it verified; the rules ignored it. Not tested: heavily degraded scans, non-English invoices, multi-page invoices.
 
 ## How I used AI tools
-I used Claude Code (Claude Sonnet 5.5). From my written specification it wrote the code, tests, test-invoice script and first drafts of these documents, and ran lint, tests and build. _TODO: say what you reviewed, changed, rejected and learned._ More in [docs/AI.md](docs/AI.md).
+I used Claude (chat) to plan the approach and write the build specification, and Claude Code (Sonnet 5.5) to write the code, tests, test-invoice generator and first drafts of the docs. The main design decision is mine: the AI only extracts, and plain code decides the status. I ran the app on all 7 test invoices myself and checked every field against the document. Running it found four bugs that lint, tests and build had missed: Gemini rejected the response schema (HTTP 400), the database table lacked a grant for the server role (error 42501), the review panel pushed the page sideways, and my dev server kept running old code. Claude Code fixed them. After testing I also asked for two changes: any currency other than GBP needs review, and a clerk's edit must never turn an invoice green. More in [docs/AI.md](docs/AI.md).
 
 ## What I'd do next with more time
 1. Login with roles, and an audit trail of edits and approvals.
