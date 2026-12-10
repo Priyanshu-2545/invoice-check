@@ -12,6 +12,33 @@ export const en = {
   "error.aiFailed": "The AI service could not read this file. Please try again.",
   "error.aiBadOutput": "The AI reply was not in the expected format. Please try again or enter this invoice by hand.",
   "error.config": "The server is not set up correctly. Please tell your administrator.",
+
+  "field.vendor_name": "Vendor",
+  "field.invoice_number": "Invoice number",
+  "field.issue_date": "Issue date",
+  "field.due_date": "Due date",
+  "field.currency": "Currency",
+  "field.subtotal": "Subtotal",
+  "field.tax": "Tax",
+  "field.total": "Total",
+  "value.unknown": "not known",
+
+  "reason.missing": "{field} is missing.",
+  "reason.noLineAmount": "Line {row} has no amount, so the sums cannot be checked.",
+  "reason.noSubtotal": "No subtotal was found, so the sums cannot be checked.",
+  "reason.noLines": "No line items were found, so the subtotal cannot be checked.",
+  "reason.noTax": "No tax figure was found, so the total cannot be checked. If there is no tax, enter 0.",
+  "reason.lineMismatch": "Line {row}: quantity x unit price is {expected}, but the line says {actual}.",
+  "reason.subtotalMismatch": "The line items add up to {expected}, but the subtotal says {actual}.",
+  "reason.totalMismatch": "Subtotal plus tax is {expected}, but the total says {actual}.",
+  "reason.invalidDate": "{field} is not a real date in YYYY-MM-DD form.",
+  "reason.futureDate": "The issue date is in the future.",
+  "reason.tooOld": "The invoice is more than {years} years old.",
+  "reason.dueBeforeIssue": "The due date is before the issue date.",
+  "reason.lowConfidence": "The AI was not sure about {field}. Check it against the document.",
+  "reason.duplicateFile": "This exact file was already approved (vendor {vendor}, invoice {number}).",
+  "reason.duplicateNumber": "Invoice {number} from {vendor} was already approved.",
+  "reason.duplicateAmountDate": "{vendor} already has an approved invoice with this total and issue date (invoice {number}).",
 } as const;
 
 export type MessageKey = keyof typeof en;
