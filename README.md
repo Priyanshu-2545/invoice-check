@@ -43,7 +43,7 @@ Next.js (App Router, TypeScript, Tailwind), Gemini for extraction, Zod for valid
 - The rate limit is per server instance. Files are limited to 4 MB (Vercel rejects over 4.5 MB).
 
 ## How I checked it works
-- 44 unit tests for the rules (`npm test`), written before the rules.
+- 46 unit tests for the rules and the model schema (`npm test`).
 - `npm run lint` and `npm run build` pass. Bad uploads, missing configuration and the rate limit were checked with `curl`.
 - Real runs on the test invoices: see [VERIFICATION_LOG.md](VERIFICATION_LOG.md). _TODO: summarise the results._
 

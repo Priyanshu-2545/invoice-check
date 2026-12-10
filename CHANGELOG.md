@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.2.0 - 2026-12-10
+- Fixed: Gemini rejected the response schema (HTTP 400), and the SQL lacked a table grant.
 - Non-GBP or missing currency needs review.
 - Edits keep the AI's first reading and flags, are marked "edited by clerk", and never turn an invoice green. **Run `sql/schema.sql` again.**
 

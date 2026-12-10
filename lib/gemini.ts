@@ -1,8 +1,7 @@
 // The only place that talks to the AI. It EXTRACTS; it never decides anything.
 import "server-only";
 import { ApiError, GoogleGenAI } from "@google/genai";
-import { z } from "zod";
-import { InvoiceSchema, type Invoice } from "./schema";
+import { InvoiceSchema, modelJsonSchema, type Invoice } from "./schema";
 
 const DEFAULT_MODEL = "gemini-3.6-flash";
 const RETRY_DELAY_MS = 2000;
@@ -39,7 +38,7 @@ export async function extractInvoice(file: Uint8Array, mimeType: string): Promis
       config: {
         systemInstruction: INSTRUCTIONS,
         responseMimeType: "application/json",
-        responseJsonSchema: z.toJSONSchema(InvoiceSchema),
+        responseJsonSchema: modelJsonSchema(),
       },
     });
 

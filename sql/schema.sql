@@ -42,3 +42,7 @@ create unique index if not exists invoices_safe_number
 -- Row level security with NO policies: the public keys can read and write
 -- nothing. Only our server, using the service key, can reach this table.
 alter table invoices enable row level security;
+
+-- Newer Supabase projects do not grant table access automatically. The server
+-- only ever reads and adds rows; the public roles get nothing.
+grant select, insert on invoices to service_role;

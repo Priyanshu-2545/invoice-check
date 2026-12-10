@@ -38,6 +38,18 @@ export const InvoiceSchema = z.object({
   confidence: ConfidenceSchema,
 });
 
+// The copy we send to Gemini, without size and range limits: with them it
+// rejects the request (HTTP 400). InvoiceSchema still enforces them on the reply.
+export function modelJsonSchema() {
+  return z.toJSONSchema(InvoiceSchema, {
+    override: ({ jsonSchema }) => {
+      delete jsonSchema.maxItems;
+      delete jsonSchema.minimum;
+      delete jsonSchema.maximum;
+    },
+  });
+}
+
 // SHA-256 of the uploaded file, as 64 hex characters.
 export const FileHashSchema = z.string().regex(/^[0-9a-f]{64}$/);
 
