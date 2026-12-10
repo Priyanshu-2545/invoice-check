@@ -15,7 +15,8 @@ A council accounts team retypes hundreds of supplier invoices a week. Retyping c
 ## Assumptions I made
 - Warn, don't block: a clerk can approve a flagged invoice after ticking that they reviewed it.
 - "Already paid" means "already approved in this tool".
-- UK context: day-first dates, "today" is London time. Any currency is accepted and shown.
+- UK context: day-first dates, "today" is London time. The council pays in GBP; any other or missing currency needs a look (`EXPECTED_CURRENCY` in `lib/validate.ts`).
+- A clerk's correction is welcome but never silent: an edited invoice is not shown as safe.
 - Required: vendor, invoice number, issue date, total. A sum that cannot be checked counts as failed.
 - Money may differ by 0.01 for rounding. Invoices over 2 years old need a look.
 
@@ -36,14 +37,13 @@ Next.js (App Router, TypeScript, Tailwind), Gemini for extraction, Zod for valid
 - Duplicates are only compared with *approved* invoices.
 - A misread that is internally consistent (say, a wrong vendor name) can still show green. Bank details are not checked.
 - Confidence scores are the model's own opinion and are not calibrated.
-- Editing a field marks it as checked. The original reading and who approved are not recorded.
-- Foreign currency alone does not trigger review.
+- The AI's first reading and its flags are saved with each approval, but not who edited or approved, or each step of the edits.
 - Discounts, shipping lines outside the subtotal, mixed tax and VAT-inclusive prices may be flagged wrongly.
-- The server trusts the file hash and confidence scores the browser sends back.
+- The server trusts the file hash and the "first reading" the browser sends back, so the trail is not tamper-proof.
 - The rate limit is per server instance. Files are limited to 4 MB (Vercel rejects over 4.5 MB).
 
 ## How I checked it works
-- 33 unit tests for the rules (`npm test`), written before the rules.
+- 44 unit tests for the rules (`npm test`), written before the rules.
 - `npm run lint` and `npm run build` pass. Bad uploads, missing configuration and the rate limit were checked with `curl`.
 - Real runs on the test invoices: see [VERIFICATION_LOG.md](VERIFICATION_LOG.md). _TODO: summarise the results._
 

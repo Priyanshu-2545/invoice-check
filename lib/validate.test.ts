@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Invoice } from "./schema";
-import { checkInvoice, normaliseVendor, type EarlierInvoice } from "./validate";
+import {
+  changedFields,
+  checkInvoice,
+  normaliseVendor,
+  reviewInvoice,
+  type EarlierInvoice,
+} from "./validate";
 
 const TODAY = "2026-12-10";
 const HASH = "a".repeat(64);
@@ -133,6 +139,24 @@ describe("dates", () => {
   });
 });
 
+describe("currency", () => {
+  it("flags a currency other than GBP", () => {
+    const result = check({ currency: "EUR" });
+    expect(result.status).toBe("NEEDS_REVIEW");
+    expect(result.reasons).toEqual([
+      { code: "UNEXPECTED_CURRENCY", field: "currency", message: "Non-GBP currency (EUR)." },
+    ]);
+  });
+
+  it("accepts GBP however it is typed", () => {
+    expect(check({ currency: " gbp " }).status).toBe("SAFE_TO_APPROVE");
+  });
+
+  it("flags a missing currency, because it cannot be confirmed as GBP", () => {
+    expect(codes(check({ currency: null }))).toEqual(["CANNOT_VERIFY"]);
+  });
+});
+
 describe("confidence", () => {
   it("flags a key field below 0.7", () => {
     const result = check({ confidence: { ...invoice().confidence, total: 0.69 } });
@@ -189,5 +213,62 @@ describe("duplicates", () => {
 describe("normaliseVendor", () => {
   it.each(["Acme Ltd", "ACME LIMITED", "acme, l.t.d.", "  Acme  "])("reads %s as acme", (name) => {
     expect(normaliseVendor(name)).toBe("acme");
+  });
+});
+
+describe("clerk edits", () => {
+  function review(original: Invoice, current: Invoice, saved: EarlierInvoice[] = []) {
+    return reviewInvoice(current, original, { fileHash: HASH, today: TODAY, earlier: saved });
+  }
+
+  it("leaves an untouched correct invoice safe", () => {
+    const result = review(invoice(), invoice());
+    expect(result.status).toBe("SAFE_TO_APPROVE");
+    expect(result.originalReasons).toEqual([]);
+  });
+
+  it("does not turn green when a wrong total is corrected, and keeps the first flag", () => {
+    const result = review(invoice({ total: 162 }), invoice());
+    expect(result.status).toBe("NEEDS_REVIEW");
+    expect(codes(result)).toEqual(["CLERK_EDITED"]);
+    expect(result.originalReasons.map((r) => r.code)).toEqual(["TOTAL_MISMATCH"]);
+  });
+
+  it("needs review even when the first reading passed every check", () => {
+    const result = review(invoice(), invoice({ vendor_name: "Someone Else" }));
+    expect(result.status).toBe("NEEDS_REVIEW");
+  });
+
+  it("clears a low-confidence flag only for the edited field, keeping it in the history", () => {
+    const confidence = { ...invoice().confidence, total: 0.2, tax: 0.2 };
+    const original = invoice({ total: 120, confidence });
+    const result = review(original, invoice({ confidence }));
+    const low = result.reasons.filter((r) => r.code === "LOW_CONFIDENCE");
+    expect(low.map((r) => r.field)).toEqual(["tax"]);
+    expect(result.originalReasons.filter((r) => r.code === "LOW_CONFIDENCE")).toHaveLength(2);
+  });
+
+  it("ignores confidence scores changed by the browser", () => {
+    const original = invoice({ confidence: { ...invoice().confidence, total: 0.2 } });
+    expect(codes(review(original, invoice()))).toEqual(["LOW_CONFIDENCE"]);
+  });
+
+  it("stays a possible duplicate when the matching number is edited away", () => {
+    const saved = earlier({ total: 999 });
+    const result = review(invoice(), invoice({ invoice_number: "BOS-2000" }), [saved]);
+    expect(result.status).toBe("POSSIBLE_DUPLICATE");
+    expect(result.duplicates.map((d) => d.id)).toEqual(["earlier-1"]);
+  });
+
+  it("lists changed key fields and line items", () => {
+    const line_items = [{ description: "Paper", quantity: 10, unit_price: 4.5, amount: 45 }];
+    expect(changedFields(invoice(), invoice({ total: 1, line_items }))).toEqual([
+      "total",
+      "line_items",
+    ]);
+  });
+
+  it("does not count a blank box as a change from no value", () => {
+    expect(changedFields(invoice({ due_date: null }), invoice({ due_date: "" }))).toEqual([]);
   });
 });

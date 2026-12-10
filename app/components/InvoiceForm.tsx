@@ -2,7 +2,8 @@
 
 import { t } from "@/lib/i18n/en";
 import type { Invoice, KeyField, LineItem } from "@/lib/schema";
-import { isLowConfidence } from "@/lib/validate";
+import { changedFields, isLineCellEdited, isLowConfidence } from "@/lib/validate";
+import { EditedMark } from "./EditedMark";
 
 const TEXT_FIELDS = ["vendor_name", "invoice_number", "issue_date", "due_date", "currency"] as const;
 const AMOUNT_FIELDS = ["subtotal", "tax", "total"] as const;
@@ -13,12 +14,17 @@ const EMPTY_LINE: LineItem = { description: null, quantity: null, unit_price: nu
 const toText = (value: string) => (value === "" ? null : value);
 const toNumber = (value: string) => (value === "" ? null : Number(value));
 
-type Props = { invoice: Invoice; onChange: (invoice: Invoice) => void };
+type Props = {
+  invoice: Invoice;
+  original: Invoice; // the AI's first reading
+  onChange: (invoice: Invoice) => void;
+};
 
-export function InvoiceForm({ invoice, onChange }: Props) {
-  // A field the clerk has typed in is now human-checked: confidence 1.
+export function InvoiceForm({ invoice, original, onChange }: Props) {
+  const changed = changedFields(original, invoice);
+
   function setField(field: KeyField, value: string | number | null) {
-    onChange({ ...invoice, [field]: value, confidence: { ...invoice.confidence, [field]: 1 } });
+    onChange({ ...invoice, [field]: value });
   }
 
   function setLines(line_items: LineItem[]) {
@@ -30,7 +36,8 @@ export function InvoiceForm({ invoice, onChange }: Props) {
   }
 
   function field(name: KeyField, isAmount: boolean) {
-    const low = isLowConfidence(invoice, name);
+    const edited = changed.includes(name);
+    const low = !edited && isLowConfidence(original, name);
     return (
       <label key={name} className="block text-sm font-medium">
         {t(`field.${name}`)}
@@ -45,7 +52,18 @@ export function InvoiceForm({ invoice, onChange }: Props) {
           }
         />
         {low && <span className="text-xs text-amber-800">{t("form.lowConfidence")}</span>}
+        {edited && <EditedMark was={original[name]} />}
       </label>
+    );
+  }
+
+  function lineMark(index: number, column: keyof LineItem) {
+    const before = original.line_items[index];
+    if (!isLineCellEdited(before, invoice.line_items[index], column)) return null;
+    if (before) return <EditedMark was={before[column]} />;
+    // A whole new row only needs saying once.
+    return column === "description" && (
+      <span className="block text-xs text-blue-800">{t("edit.added")}</span>
     );
   }
 
@@ -70,16 +88,17 @@ export function InvoiceForm({ invoice, onChange }: Props) {
           <tbody>
             {invoice.line_items.map((line, index) => (
               <tr key={index}>
-                <td className="p-0.5">
+                <td className="p-0.5 align-top">
                   <input
                     className="input"
                     aria-label={`${t("line.description")} ${index + 1}`}
                     value={line.description ?? ""}
                     onChange={(e) => setLine(index, { description: toText(e.target.value) })}
                   />
+                  {lineMark(index, "description")}
                 </td>
                 {LINE_NUMBERS.map((column) => (
-                  <td key={column} className="p-0.5">
+                  <td key={column} className="p-0.5 align-top">
                     <input
                       type="number"
                       step="any"
@@ -88,6 +107,7 @@ export function InvoiceForm({ invoice, onChange }: Props) {
                       value={line[column] ?? ""}
                       onChange={(e) => setLine(index, { [column]: toNumber(e.target.value) })}
                     />
+                    {lineMark(index, column)}
                   </td>
                 ))}
                 <td className="p-0.5">
@@ -111,6 +131,20 @@ export function InvoiceForm({ invoice, onChange }: Props) {
         >
           {t("line.add")}
         </button>
+        {/* Removed rows would otherwise vanish without trace. */}
+        {changed.includes("line_items") && (
+          <div className="mt-2 text-xs text-slate-600">
+            <p className="font-semibold">{t("edit.originalLines")}</p>
+            <ul>
+              {original.line_items.map((line, index) => (
+                <li key={index}>
+                  {line.description ?? "—"}: {line.quantity ?? "—"} × {line.unit_price ?? "—"} ={" "}
+                  {line.amount ?? "—"}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">

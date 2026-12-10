@@ -35,9 +35,11 @@ flowchart LR
 | `vendor_key`, `number_key` | normalised copies for duplicate matching |
 | `line_items` (jsonb), `subtotal`, `tax`, `total` | amounts as `numeric` |
 | `status`, `reasons` (jsonb) | the verdict at the moment of approval |
+| `original` (jsonb), `original_reasons` (jsonb) | the AI's first reading and its flags |
 | `file_hash` | SHA-256 of the uploaded file |
 
 ## Choices worth explaining
+- **Edits never clean the record:** an edited invoice is never SAFE, and a duplicate warning cannot be edited away.
 - **The server re-checks on approve**, so a stale or tampered status is never saved.
 - **Unique indexes on SAFE rows** stop two simultaneous approvals of the same file or number.
 - **Extraction does not touch the database**, so each part can fail and be tested on its own.

@@ -24,14 +24,14 @@ export async function POST(request: Request) {
 
   try {
     // Never trust a status sent by the browser: work it out again here.
-    const result = await runCheck(body.invoice, body.file_hash);
+    const result = await runCheck(body.invoice, body.original, body.file_hash);
     if (result.reasons.some((r) => r.code === "INVALID_DATE")) {
       return fail("error.fixDates", 400);
     }
     if (result.status !== "SAFE_TO_APPROVE" && !body.reviewed) {
       return fail("error.mustReview", 409);
     }
-    const saved = await insertApproved(body.invoice, body.file_hash, result.status, result.reasons);
+    const saved = await insertApproved(body.invoice, body.original, body.file_hash, result);
     if (!saved) return fail("error.alreadyApproved", 409);
     return Response.json({ status: result.status }, { status: 201 });
   } catch (error) {

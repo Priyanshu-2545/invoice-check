@@ -21,5 +21,8 @@ Geist. Page title `text-2xl bold`, body `text-sm`, hints `text-xs`. Spacing in s
 - `POSSIBLE_DUPLICATE`: red, ✕, "Possible duplicate". Wins over amber.
 - Always symbol and words, never colour alone. Reasons are listed directly under the badge.
 
+## Clerk edits
+A changed value shows "Edited by clerk (AI read: …)" in `blue-800`. Words, not colour alone.
+
 ## Accessibility
 Every input has a label; focus is always visible; status changes are announced (`aria-live`); the upload box works by keyboard; wide tables scroll on small screens; the two-column review stacks on mobile.

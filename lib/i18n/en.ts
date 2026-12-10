@@ -36,6 +36,14 @@ export const en = {
 
   "form.lineItems": "Line items",
   "form.lowConfidence": "AI not sure: check the document",
+  "edit.mark": "Edited by clerk",
+  "edit.was": "AI read: {value}",
+  "edit.empty": "nothing",
+  "edit.added": "Added by clerk",
+  "edit.originalFlags": "Flags on the AI's first reading",
+  "edit.noOriginalFlags": "The AI's first reading passed every check.",
+  "edit.originalLines": "Line items as the AI first read them",
+
   "line.description": "Description",
   "line.quantity": "Quantity",
   "line.unit_price": "Unit price",
@@ -72,6 +80,7 @@ export const en = {
   "field.subtotal": "Subtotal",
   "field.tax": "Tax",
   "field.total": "Total",
+  "field.line_items": "Line items",
   "value.unknown": "not known",
 
   "reason.missing": "{field} is missing.",
@@ -82,6 +91,9 @@ export const en = {
   "reason.lineMismatch": "Line {row}: quantity x unit price is {expected}, but the line says {actual}.",
   "reason.subtotalMismatch": "The line items add up to {expected}, but the subtotal says {actual}.",
   "reason.totalMismatch": "Subtotal plus tax is {expected}, but the total says {actual}.",
+  "reason.unexpectedCurrency": "Non-{expected} currency ({currency}).",
+  "reason.noCurrency": "No currency was found, so it cannot be confirmed as {expected}.",
+  "reason.edited": "{field} edited by clerk.",
   "reason.invalidDate": "{field} is not a real date in YYYY-MM-DD form.",
   "reason.futureDate": "The issue date is in the future.",
   "reason.tooOld": "The invoice is more than {years} years old.",

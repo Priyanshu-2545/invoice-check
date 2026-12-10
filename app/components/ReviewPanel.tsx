@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n/en";
 import type { Invoice } from "@/lib/schema";
-import type { CheckResult } from "@/lib/validate";
+import { changedFields, type ReviewResult } from "@/lib/validate";
 import { DuplicateCompare } from "./DuplicateCompare";
 import { InvoiceForm } from "./InvoiceForm";
 import { StatusBadge } from "./StatusBadge";
@@ -13,7 +13,7 @@ const RECHECK_DELAY_MS = 400;
 type Props = { initial: Invoice; fileHash: string };
 
 // A check result remembers which version of the invoice it belongs to.
-type Check = { invoice: Invoice; result?: CheckResult; error?: string };
+type Check = { invoice: Invoice; result?: ReviewResult; error?: string };
 
 export function ReviewPanel({ initial, fileHash }: Props) {
   const [invoice, setInvoice] = useState(initial);
@@ -31,7 +31,7 @@ export function ReviewPanel({ initial, fileHash }: Props) {
       try {
         const response = await fetch("/api/check", {
           method: "POST",
-          body: JSON.stringify({ invoice, file_hash: fileHash }),
+          body: JSON.stringify({ invoice, original: initial, file_hash: fileHash }),
           signal: controller.signal,
         });
         const body = await response.json();
@@ -44,7 +44,7 @@ export function ReviewPanel({ initial, fileHash }: Props) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [invoice, fileHash, approved]);
+  }, [invoice, initial, fileHash, approved]);
 
   // While a newer version is being checked, the old verdict must not be acted on.
   const stale = check?.invoice !== invoice;
@@ -53,6 +53,8 @@ export function ReviewPanel({ initial, fileHash }: Props) {
   const badDates = result?.reasons.some((r) => r.code === "INVALID_DATE");
   const canApprove =
     !stale && !!result && !badDates && (safe || reviewed) && !saving && !approved;
+
+  const edited = changedFields(initial, invoice).length > 0;
 
   function edit(next: Invoice) {
     setInvoice(next);
@@ -69,7 +71,7 @@ export function ReviewPanel({ initial, fileHash }: Props) {
     try {
       const response = await fetch("/api/invoices", {
         method: "POST",
-        body: JSON.stringify({ invoice, file_hash: fileHash, reviewed }),
+        body: JSON.stringify({ invoice, original: initial, file_hash: fileHash, reviewed }),
       });
       if (response.ok) {
         setApproved(true);
@@ -98,6 +100,20 @@ export function ReviewPanel({ initial, fileHash }: Props) {
             ))}
           </ul>
         )}
+        {edited && result && (
+          <div className="border-t border-slate-200 pt-3 text-sm text-slate-600">
+            <p className="font-semibold">{t("edit.originalFlags")}</p>
+            {result.originalReasons.length === 0 ? (
+              <p>{t("edit.noOriginalFlags")}</p>
+            ) : (
+              <ul className="list-disc pl-5">
+                {result.originalReasons.map((r, index) => (
+                  <li key={index}>{r.message}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </section>
 
       {result?.duplicates.map((earlier) => (
@@ -105,7 +121,7 @@ export function ReviewPanel({ initial, fileHash }: Props) {
       ))}
 
       <fieldset disabled={saving || approved} className="card">
-        <InvoiceForm invoice={invoice} onChange={edit} />
+        <InvoiceForm invoice={invoice} original={initial} onChange={edit} />
       </fieldset>
 
       <section className="card space-y-3">

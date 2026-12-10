@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   if (!body) return fail("error.badRequest", 400);
 
   try {
-    return Response.json(await runCheck(body.invoice, body.file_hash));
+    return Response.json(await runCheck(body.invoice, body.original, body.file_hash));
   } catch (error) {
     console.error("Check failed:", error instanceof Error ? error.message : "unknown");
     return fail("error.database", 500);

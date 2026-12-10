@@ -1,7 +1,7 @@
 // The rules engine: plain code decides whether an invoice is safe.
 // Pure functions only (no database, network or clock), so every rule is testable.
 import { t, type MessageKey } from "./i18n/en";
-import type { Invoice, KeyField } from "./schema";
+import type { Invoice, KeyField, LineItem } from "./schema";
 
 export type Status = "SAFE_TO_APPROVE" | "NEEDS_REVIEW" | "POSSIBLE_DUPLICATE";
 
@@ -22,6 +22,8 @@ export type CheckContext = {
   earlier: EarlierInvoice[];
 };
 
+// The currency the council pays in. Anything else needs a person.
+export const EXPECTED_CURRENCY = "GBP";
 const TOLERANCE = 0.01;
 const MIN_CONFIDENCE = 0.7;
 const MAX_AGE_YEARS = 2;
@@ -33,6 +35,7 @@ export function checkInvoice(invoice: Invoice, context: CheckContext): CheckResu
     ...duplicateCheck.reasons,
     ...checkRequired(invoice),
     ...checkMaths(invoice),
+    ...checkCurrency(invoice),
     ...checkDates(invoice, context.today),
     ...checkConfidence(invoice),
   ];
@@ -62,6 +65,17 @@ function checkRequired(invoice: Invoice): Reason[] {
   return REQUIRED.filter((field) => isBlank(invoice[field])).map((field) =>
     reason("MISSING_FIELD", field, "reason.missing", { field: fieldName(field) }),
   );
+}
+
+function checkCurrency({ currency }: Invoice): Reason[] {
+  const expected = EXPECTED_CURRENCY;
+  if (isBlank(currency)) {
+    return [reason("CANNOT_VERIFY", "currency", "reason.noCurrency", { expected })];
+  }
+  const found = currency!.trim().toUpperCase();
+  if (found === expected) return [];
+  const params = { expected, currency: found };
+  return [reason("UNEXPECTED_CURRENCY", "currency", "reason.unexpectedCurrency", params)];
 }
 
 // ---------- Maths ----------
@@ -227,4 +241,67 @@ function duplicateReasons(invoice: Invoice, fileHash: string, old: EarlierInvoic
     reasons.push(reason("DUPLICATE_AMOUNT_DATE", "total", "reason.duplicateAmountDate", params));
   }
   return reasons;
+}
+
+// ---------- Clerk edits ----------
+
+export type EditedField = KeyField | "line_items";
+
+export type ReviewResult = CheckResult & { originalReasons: Reason[] };
+
+// An empty box and "no value" are the same thing.
+const sameValue = (a: unknown, b: unknown) => (a ?? "") === (b ?? "");
+
+export function isLineCellEdited(
+  original: LineItem | undefined,
+  line: LineItem,
+  column: keyof LineItem,
+): boolean {
+  return !original || !sameValue(original[column], line[column]);
+}
+
+// Compares with the AI's first reading, so typing a value back is not an edit.
+export function changedFields(original: Invoice, current: Invoice): EditedField[] {
+  const keys = Object.keys(original.confidence) as KeyField[];
+  const changed: EditedField[] = keys.filter((key) => !sameValue(original[key], current[key]));
+  const columns = ["description", "quantity", "unit_price", "amount"] as const;
+  const linesChanged =
+    original.line_items.length !== current.line_items.length ||
+    current.line_items.some((line, i) =>
+      columns.some((column) => isLineCellEdited(original.line_items[i], line, column)),
+    );
+  return linesChanged ? [...changed, "line_items"] : changed;
+}
+
+// Checks the current values without forgetting what the AI first read.
+// An edited invoice is never SAFE: a person's correction must stay visible.
+export function reviewInvoice(
+  current: Invoice,
+  original: Invoice,
+  context: CheckContext,
+): ReviewResult {
+  const before = checkInvoice(original, context);
+  // Confidence belongs to the AI's reading, so we take it from the original.
+  const now = checkInvoice({ ...current, confidence: original.confidence }, context);
+  const changed = changedFields(original, current);
+
+  const edits = changed.map((field) =>
+    reason("CLERK_EDITED", field, "reason.edited", { field: t(`field.${field}`) }),
+  );
+  // The AI's doubt about a value no longer applies once the clerk has replaced it.
+  const stillTrue = now.reasons.filter(
+    (r) => !(r.code === "LOW_CONFIDENCE" && changed.includes(r.field as EditedField)),
+  );
+  // A duplicate warning cannot be edited away.
+  const keptDuplicates = before.reasons.filter(
+    (r) => r.code.startsWith("DUPLICATE") && !now.reasons.some((n) => n.message === r.message),
+  );
+  const reasons = [...keptDuplicates, ...stillTrue, ...edits];
+
+  let status: Status = reasons.length > 0 ? "NEEDS_REVIEW" : "SAFE_TO_APPROVE";
+  if ([before.status, now.status].includes("POSSIBLE_DUPLICATE")) status = "POSSIBLE_DUPLICATE";
+
+  const matches = [...before.duplicates, ...now.duplicates];
+  const duplicates = [...new Map(matches.map((d) => [d.id, d])).values()];
+  return { status, reasons, duplicates, originalReasons: before.reasons };
 }

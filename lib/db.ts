@@ -9,6 +9,7 @@ import {
   normaliseVendor,
   type EarlierInvoice,
   type Reason,
+  type ReviewResult,
   type Status,
 } from "./validate";
 
@@ -16,11 +17,14 @@ export type SavedInvoice = EarlierInvoice & {
   status: Status;
   reasons: Reason[];
   created_at: string;
+  original: Invoice | null; // the AI's first reading
+  original_reasons: Reason[];
 };
 
 const COLUMNS =
   "id, vendor_name, invoice_number, issue_date, due_date, currency, line_items, " +
-  "subtotal, tax, total, status, reasons, file_hash, approved_at, created_at";
+  "subtotal, tax, total, status, reasons, file_hash, approved_at, created_at, " +
+  "original, original_reasons";
 
 // supabase-js insists on a WebSocket for its realtime feature, which Node 20
 // lacks. We never use realtime, so we hand it an empty stand-in.
@@ -70,11 +74,11 @@ export async function findEarlier(invoice: Invoice, fileHash: string): Promise<S
 // Returns false if the unique index says it was already approved.
 export async function insertApproved(
   invoice: Invoice,
+  original: Invoice,
   fileHash: string,
-  status: Status,
-  reasons: Reason[],
+  result: ReviewResult,
 ): Promise<boolean> {
-  // Confidence scores are only needed while reviewing, so they are not stored.
+  // Current confidence is not stored; the AI's scores are kept inside "original".
   const { confidence, ...fields } = invoice;
   void confidence;
   const { error } = await table().insert({
@@ -83,8 +87,10 @@ export async function insertApproved(
     due_date: fields.due_date?.trim() || null,
     vendor_key: normaliseVendor(fields.vendor_name),
     number_key: normaliseNumber(fields.invoice_number),
-    status,
-    reasons,
+    status: result.status,
+    reasons: result.reasons,
+    original,
+    original_reasons: result.originalReasons,
     file_hash: fileHash,
     approved_at: new Date().toISOString(),
   });

@@ -7,7 +7,7 @@
 ## Must have
 - Upload a PDF, PNG or JPG and see vendor, number, dates, line items and totals.
 - One clear status with reasons in plain English.
-- Edit any field and see the checks run again.
+- Edit any field and see the checks run again, without losing the first reading or its flags.
 - Warn about duplicates and show the earlier invoice beside this one.
 - Approving a flagged invoice needs a deliberate acknowledgement.
 - A list of approved invoices, filterable by status.

@@ -23,6 +23,11 @@ create table if not exists invoices (
   created_at      timestamptz not null default now()
 );
 
+-- Review trail: what the AI first read, and what was flagged on that reading.
+-- "add column if not exists" also upgrades a table created by an earlier version.
+alter table invoices add column if not exists original jsonb;
+alter table invoices add column if not exists original_reasons jsonb not null default '[]';
+
 create index if not exists invoices_file_hash on invoices (file_hash);
 create index if not exists invoices_vendor_number on invoices (vendor_key, number_key);
 create index if not exists invoices_vendor_total_date on invoices (vendor_key, total, issue_date);

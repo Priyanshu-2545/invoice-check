@@ -10,5 +10,5 @@
 | Database exposure | Row level security on, no public policies; service key used on the server only | The app's own API is open (below) |
 | **No authentication** | None | **Anyone with the URL can list and approve. Do not use with real data.** |
 | Abuse and cost | 10 uploads per minute per IP | In memory, per instance; `/api/check` and `/api/invoices` are not limited |
-| Tampering by a client | Server validates input and recomputes the status | File hash and confidence come from the browser |
+| Tampering by a client | Server validates input and recomputes the status | File hash and the AI's first reading come from the browser |
 | Retention | Nothing is deleted automatically | Agree a period and add deletion |

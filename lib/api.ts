@@ -7,6 +7,7 @@ const MAX_JSON_CHARS = 200_000;
 
 export const InvoiceRequestSchema = z.object({
   invoice: InvoiceSchema,
+  original: InvoiceSchema, // the AI's first reading, before any edits
   file_hash: FileHashSchema,
   reviewed: z.boolean().optional(),
 });

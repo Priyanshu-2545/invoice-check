@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 - 2026-12-10
+- Non-GBP or missing currency needs review.
+- Edits keep the AI's first reading and flags, are marked "edited by clerk", and never turn an invoice green. **Run `sql/schema.sql` again.**
+
 ## 0.1.0 - 2026-12-10
 - Upload PDF, PNG or JPG and extract invoice fields with Gemini.
 - Deterministic checks: required fields, sums, dates, confidence, duplicates.
