@@ -12,6 +12,11 @@ export const en = {
   "error.aiFailed": "The AI service could not read this file. Please try again.",
   "error.aiBadOutput": "The AI reply was not in the expected format. Please try again or enter this invoice by hand.",
   "error.config": "The server is not set up correctly. Please tell your administrator.",
+  "error.badRequest": "The invoice details were not in the expected format.",
+  "error.database": "Could not reach the invoice records, so duplicates cannot be checked. Do not approve yet.",
+  "error.fixDates": "Fix the dates (YYYY-MM-DD) before approving.",
+  "error.mustReview": "Checks did not all pass. Review the flagged items and tick the box before approving.",
+  "error.alreadyApproved": "This invoice has just been approved already. Do not approve it again.",
 
   "field.vendor_name": "Vendor",
   "field.invoice_number": "Invoice number",

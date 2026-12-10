@@ -1,7 +1,7 @@
 // POST a PDF/PNG/JPG, get back the extracted fields and the file's hash.
 // The file is held in memory only; we never save or log it.
+import { fail } from "@/lib/api";
 import { extractInvoice, ExtractionError } from "@/lib/gemini";
-import { t, type MessageKey } from "@/lib/i18n/en";
 import { isRateLimited } from "@/lib/rate-limit";
 import { detectMimeType, MAX_FILE_BYTES, sha256 } from "@/lib/upload";
 
@@ -29,8 +29,4 @@ export async function POST(request: Request) {
     if (error instanceof ExtractionError) return fail(error.key, error.status);
     return fail("error.aiFailed", 500);
   }
-}
-
-function fail(key: MessageKey, status: number) {
-  return Response.json({ error: t(key) }, { status });
 }
