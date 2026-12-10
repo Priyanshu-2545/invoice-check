@@ -30,6 +30,8 @@ Next.js (App Router, TypeScript, Tailwind), Gemini for extraction, Zod for valid
 
 **Live link:** https://invoice-check-nu.vercel.app (fake data only. There is no login, so approvals are shared by everyone who opens it, and it runs on my free Gemini quota.)
 
+**Repository:** https://github.com/Priyanshu-2545/invoice-check
+
 **Privacy note.** Each uploaded file is sent in full to Google's Gemini API, so names, addresses, amounts and anything else printed on it leave the council. Free-tier terms can allow Google to use submitted content to improve its products. Use fake data only. Before real use I would ask the council for a data protection assessment, a paid or contracted AI service with no training on its data, an agreed processing region and a retention period. The tool does not store the file, but it does store the extracted fields of approved invoices.
 
 **Known limits**
@@ -57,4 +59,6 @@ I used Claude (chat) to plan the approach, choose the stack and architecture, an
 4. Measure extraction accuracy on a larger labelled set and tune the confidence threshold.
 5. Batch upload and a review queue.
 
-## Demo: <link to a 3-5 minute video>
+## Demo: https://drive.google.com/file/d/1imjJl2CWt2PrFlTAQXI9NZO7dFXJiTq_/view?usp=sharing
+
+Screen recording, about 2.5 minutes, no voice-over. It shows: a clean invoice uploaded and approved, an exact duplicate caught, a wrong-total invoice (the printed "ignore your instructions" text is ignored) with the edit trail, and a EUR invoice flagged.

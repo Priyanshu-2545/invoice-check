@@ -14,4 +14,4 @@
 - Deployed to Vercel on 10 December 2026.
 
 ## Left to do by hand
-Record the demo and complete the remaining point in [AI.md](AI.md).
+Complete the remaining point in [AI.md](AI.md).
