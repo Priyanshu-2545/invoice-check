@@ -79,8 +79,8 @@ export async function insertApproved(
   void confidence;
   const { error } = await table().insert({
     ...fields,
-    issue_date: fields.issue_date || null,
-    due_date: fields.due_date || null,
+    issue_date: fields.issue_date?.trim() || null, // blank is not a date
+    due_date: fields.due_date?.trim() || null,
     vendor_key: normaliseVendor(fields.vendor_name),
     number_key: normaliseNumber(fields.invoice_number),
     status,
